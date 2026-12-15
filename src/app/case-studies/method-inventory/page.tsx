@@ -23,6 +23,152 @@ function Card({
 }
 
 /**
+ * Order-to-cash journey map — the lifecycle mapped during discovery.
+ * Seven stages, three rows (doing / thinking / feeling); the three
+ * middle stages are the breaks the product was built to close.
+ */
+const JOURNEY_STAGES = [
+  { stage: "Quote", where: "In Method", brk: false, doing: "Builds the quote: items, quantities, prices", thinking: "Can we actually fulfill this?", feeling: "Routine" },
+  { stage: "Sales order", where: "In Method", brk: false, doing: "Converts to a sales order, promises a ship date", thinking: "Is this in stock, or am I guessing?", feeling: "Confident" },
+  { stage: "Reserve", where: "No stock concept", brk: true, doing: "Nothing, because there is no stock to reserve against", thinking: "Did two of us just sell the same units?", feeling: "Exposed" },
+  { stage: "Pick", where: "Memory and printouts", brk: true, doing: "Prints the sales order, picks from the shelf by memory", thinking: "Which orders still need picking today?", feeling: "Guessing" },
+  { stage: "Pack and ship", where: "Outside Method", brk: true, doing: "Packs and ships in a separate tool or on paper", thinking: "Did the customer's prices just leak on the slip?", feeling: "Flying blind" },
+  { stage: "Invoice", where: "In Method", brk: false, doing: "Creates the invoice back in Method", thinking: "Does this match what actually shipped?", feeling: "Recovering" },
+  { stage: "Sync to QuickBooks", where: "Ledger", brk: false, doing: "Pushes invoice and bill to QuickBooks", thinking: "Reconciled, but the gap already cost us.", feeling: "Closed, late" },
+];
+
+const JOURNEY_FIXES = [
+  { brk: "Reserve", fix: "Committed and available quantities", detail: "promise only what exists; oversell is caught at order entry" },
+  { brk: "Pick", fix: "Pick lists and a fulfillment status", detail: "every order's stage visible from the list" },
+  { brk: "Pack and ship", fix: "Pack and ship inside Method", detail: "packing slip with a price toggle, one record for the order" },
+];
+
+function JourneyMap() {
+  // Sentiment curve: x centred on each of the 7 columns, y from the deck.
+  const xs = [77, 231, 386, 540, 694, 849, 1003];
+  const ys = [37, 34, 50, 57, 62, 40, 30];
+  const points = xs.map((x, i) => `${x},${ys[i]}`).join(" ");
+  const rowLabel =
+    "text-white/50 text-[11px] uppercase tracking-wider font-bold pt-3 pr-3";
+  const cellBase =
+    "rounded-[10px] px-3 py-3 text-[13px] leading-[140%] border";
+  const cellPlain = `${cellBase} bg-white/[0.04] border-white/10 text-white/75`;
+  const cellBreak = `${cellBase} bg-heading-orange/10 border-heading-orange/40 text-white/85`;
+
+  return (
+    <div className="bg-[#2E2E2E] rounded-[16px] p-4 md:p-6 overflow-x-auto">
+      <div className="min-w-[980px] grid grid-cols-[84px_repeat(7,minmax(0,1fr))] gap-2">
+        {/* Who owns each stage */}
+        <div className={rowLabel}>Who</div>
+        <div className="col-span-2 rounded-[8px] bg-white/[0.06] text-white/70 text-[12px] uppercase tracking-wider font-bold text-center py-2">
+          Sales rep
+        </div>
+        <div className="col-span-3 rounded-[8px] bg-heading-orange/15 text-heading-orange text-[12px] uppercase tracking-wider font-bold text-center py-2">
+          Warehouse
+        </div>
+        <div className="col-span-2 rounded-[8px] bg-white/[0.06] text-white/70 text-[12px] uppercase tracking-wider font-bold text-center py-2">
+          Bookkeeper
+        </div>
+
+        {/* Stage */}
+        <div className={rowLabel}>Stage</div>
+        {JOURNEY_STAGES.map((s) => (
+          <div
+            key={`stage-${s.stage}`}
+            className={`rounded-[10px] px-3 py-3 border ${
+              s.brk
+                ? "bg-heading-orange/15 border-heading-orange/50"
+                : "bg-white/[0.06] border-white/10"
+            }`}
+          >
+            <span className="text-white text-[15px] font-bold block leading-tight">
+              {s.stage}
+            </span>
+            <span
+              className={`text-[11px] uppercase tracking-wider block mt-1 ${
+                s.brk ? "text-heading-orange" : "text-white/50"
+              }`}
+            >
+              {s.where}
+            </span>
+          </div>
+        ))}
+
+        {/* Doing */}
+        <div className={rowLabel}>Doing</div>
+        {JOURNEY_STAGES.map((s) => (
+          <div key={`doing-${s.stage}`} className={s.brk ? cellBreak : cellPlain}>
+            {s.doing}
+          </div>
+        ))}
+
+        {/* Thinking */}
+        <div className={rowLabel}>Thinking</div>
+        {JOURNEY_STAGES.map((s) => (
+          <div
+            key={`thinking-${s.stage}`}
+            className={`${s.brk ? cellBreak : cellPlain} italic`}
+          >
+            &ldquo;{s.thinking}&rdquo;
+          </div>
+        ))}
+
+        {/* Feeling: sentiment curve */}
+        <div className={rowLabel}>Feeling</div>
+        <div className="col-span-7 pt-1">
+          <svg
+            viewBox="0 0 1080 100"
+            className="w-full h-auto block"
+            role="img"
+            aria-label="Sentiment across the seven stages: routine and confident through the quote and sales order, then exposed, guessing and flying blind through reserve, pick and pack and ship, recovering at invoice and closed late at the QuickBooks sync"
+          >
+            <g stroke="rgba(255,255,255,0.08)" strokeWidth="1">
+              {xs.map((x) => (
+                <line key={x} x1={x} y1="10" x2={x} y2="70" />
+              ))}
+            </g>
+            <polyline
+              fill="none"
+              stroke="rgba(254,145,97,0.55)"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              points={points}
+            />
+            {JOURNEY_STAGES.map((s, i) => (
+              <circle
+                key={s.stage}
+                cx={xs[i]}
+                cy={ys[i]}
+                r={s.brk ? 5.5 : 4.5}
+                fill={s.brk ? "#FE9161" : i === 6 ? "#9CA79A" : "#8A8D93"}
+              />
+            ))}
+            <g
+              fontFamily="inherit"
+              fontSize="13"
+              textAnchor="middle"
+              fill="rgba(255,255,255,0.6)"
+            >
+              {JOURNEY_STAGES.map((s, i) => (
+                <text
+                  key={s.stage}
+                  x={xs[i]}
+                  y="88"
+                  fill={s.brk ? "#FE9161" : undefined}
+                >
+                  {s.feeling}
+                </text>
+              ))}
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Autoplaying walkthrough video — plays on its own (muted, looping) but
  * exposes native controls so it can be paused and scrubbed, exactly like
  * the inventory deck.
@@ -260,6 +406,39 @@ export default function MethodInventoryCaseStudy() {
                 faster concept-to-feedback via the AI research agent
               </p>
             </Card>
+          </div>
+        </div>
+
+        {/* Order-to-cash journey map */}
+        <div className="mb-10">
+          <h3 className="text-white text-[22px] font-bold mb-2">
+            The journey: order to cash
+          </h3>
+          <p className="text-white/80 text-[16px] leading-[150%] max-w-[820px] mb-6">
+            Before any screens, I mapped the lifecycle a small business runs
+            every day: quote, sales order, reserve, pick, pack and ship,
+            invoice, sync to QuickBooks. Seven hand-offs across three people.
+            The three in the middle happened outside Method, from memory and
+            on paper, so the system had no idea what was promised, picked or
+            shipped. Those three breaks{" "}
+            <span className="text-heading-orange font-bold">are the project</span>
+            . Scroll sideways on smaller screens.
+          </p>
+          <JourneyMap />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            {JOURNEY_FIXES.map((f) => (
+              <Card key={f.brk} className="!p-5">
+                <span className="text-heading-orange text-[11px] uppercase tracking-wider font-bold block mb-2">
+                  {f.brk} became
+                </span>
+                <span className="text-white text-[16px] font-bold block leading-tight mb-1">
+                  {f.fix}
+                </span>
+                <p className="text-white/70 text-[13px] leading-[140%]">
+                  {f.detail}
+                </p>
+              </Card>
+            ))}
           </div>
         </div>
 
