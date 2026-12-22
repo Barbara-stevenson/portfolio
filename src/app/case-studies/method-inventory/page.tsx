@@ -498,31 +498,77 @@ export default function MethodInventoryCaseStudy() {
         </h2>
         <div className="border-t border-white/20 pt-6 mb-8">
           <p className="text-white/80 text-[20px] leading-[150%] mb-6">
-            The biggest scope call was what <em>not</em> to build. The reflex in
-            inventory software, and my own first instinct, was the deep
-            hierarchy: warehouses, zones, aisles, bins. Before committing the
-            team to it, I pressure-tested against real customers, and the
-            majority operated at the{" "}
+            My first call was the deep hierarchy: warehouses, zones, aisles,
+            bins. It is what most inventory software ships, and I argued for
+            it. Product pushed back that it would take too long to build. I
+            wanted the decision settled by evidence, so I did two things. I sat
+            with engineering to understand what the depth would really cost,
+            and I went back to customers to see how they actually stored stock.
+          </p>
+          <p className="text-white/80 text-[20px] leading-[150%] mb-6">
+            Most of them worked at the{" "}
             <span className="text-heading-orange font-bold">
               location level only
             </span>
-            , even where their current tools offered the depth. So we shipped
-            flat &ldquo;locations&rdquo;: feasible inside the window, with lot
-            and bin depth deferred to a data-informed v2 rather than guessed at
-            up front.
+            , even where their current tools offered more. That settled it,
+            and I changed my call. We shipped flat &ldquo;locations&rdquo;
+            inside the window, and I designed the model so lots and bins can be
+            added in a v2, once real usage shows who needs them.
           </p>
           <Card className="!p-8">
             <span className="text-heading-orange text-[12px] uppercase tracking-wider font-bold block mb-2">
               What I learned
             </span>
             <p className="text-white text-[20px] leading-[150%]">
-              Building for the most complex case is the trap. The discipline
-              that mattered wasn&rsquo;t shipping faster. It was{" "}
+              I tested my own assumption with the same rigour I would apply to
+              anyone else&rsquo;s.{" "}
               <span className="font-bold">
-                validating the assumption before committing
+                Being willing to be wrong made the product better
               </span>
-              , so a 10-week MVP didn&rsquo;t carry months of depth no one would
-              use.
+              : a 10-week MVP shipped without months of depth no one would have
+              used.
+            </p>
+          </Card>
+        </div>
+      </section>
+
+      {/* ── Stock transfers: the feature I argued back in ── */}
+      <section className="mb-16">
+        <h2 className="text-[28px] font-bold text-white mb-2">
+          The feature I argued back in: stock transfers
+        </h2>
+        <div className="border-t border-white/20 pt-6 mb-8">
+          <p className="text-white/80 text-[20px] leading-[150%] mb-6">
+            Locations were a cut I made with the team. Stock transfers went the
+            other way. Our CEO and PM both felt transfers could wait until after
+            the MVP. I heard them out, then went back to our power users. Five of
+            them told me they{" "}
+            <span className="text-heading-orange font-bold">
+              needed to move stock between locations
+            </span>
+            . Once there were locations, a location with no way to move stock
+            out of it was a dead end.
+          </p>
+          <p className="text-white/80 text-[20px] leading-[150%] mb-6">
+            Before taking it back to leadership, I checked with engineering
+            that it was feasible. Then I asked for five
+            minutes with the CEO and brought three things: a prototype, the
+            customers&rsquo; own words, and a one-page note on what a comparable
+            company learned from leaving transfers out. I closed with
+            &ldquo;it&rsquo;s your call, and here is the risk.&rdquo; Transfers
+            shipped in the MVP.
+          </p>
+          <Card className="!p-8">
+            <span className="text-heading-orange text-[12px] uppercase tracking-wider font-bold block mb-2">
+              What I learned
+            </span>
+            <p className="text-white text-[20px] leading-[150%]">
+              The same evidence that cut warehouses kept transfers. Cutting and
+              keeping are one discipline:{" "}
+              <span className="font-bold">
+                listen first, then come back with users, a size and a prototype
+              </span>
+              , and leave the decision with the person who owns it.
             </p>
           </Card>
         </div>
@@ -1103,6 +1149,54 @@ export default function MethodInventoryCaseStudy() {
               faster concept-to-feedback via AI-assisted workflows
             </p>
           </div>
+        </div>
+        <h3 className="text-white text-[22px] font-bold mb-4">
+          How I measured it
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+          <Card>
+            <span className="text-heading-orange text-[14px] font-bold uppercase tracking-wider block mb-2">
+              What I expected, before launch
+            </span>
+            <p className="text-white/80 text-[16px] leading-[150%]">
+              I wrote the targets down before we shipped, and instrumented
+              them in Amplitude. The main one: more than 60% of active
+              product-selling accounts using pick &middot; pack &middot; ship
+              within 90 days. We reached 64%.
+            </p>
+          </Card>
+          <Card>
+            <span className="text-heading-orange text-[14px] font-bold uppercase tracking-wider block mb-2">
+              What I measured
+            </span>
+            <p className="text-white/80 text-[16px] leading-[150%]">
+              Order-to-cash workflow completion, the share of orders that made
+              it from quote to invoice inside Method, up 30%. Sales-pipeline
+              engagement, up 25%, because reps could see what was available
+              before they promised it.
+            </p>
+          </Card>
+          <Card>
+            <span className="text-heading-orange text-[14px] font-bold uppercase tracking-wider block mb-2">
+              What could have got worse
+            </span>
+            <p className="text-white/80 text-[16px] leading-[150%]">
+              Speed at the cost of accuracy, and people working around the
+              flow. Shipment reverts stayed at 3.2%, under a 5% ceiling. A third
+              of shipments still skip the structured flow, under the 40% limit I
+              set. That is expected for simple orders, and I keep watching it.
+            </p>
+          </Card>
+          <Card>
+            <span className="text-heading-orange text-[14px] font-bold uppercase tracking-wider block mb-2">
+              What I&rsquo;d measure next
+            </span>
+            <p className="text-white/80 text-[16px] leading-[150%]">
+              How often the reorder assistant&rsquo;s draft is accepted as is,
+              edited or dismissed. A very high accept-as-is rate would worry
+              me. It can mean people have stopped checking.
+            </p>
+          </Card>
         </div>
         <p className="text-white/70 text-[18px] leading-[150%]">
           Beyond the headline numbers, early signals were healthy across the
